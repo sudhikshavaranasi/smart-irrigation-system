@@ -1,0 +1,62 @@
+int soilPin = A0;     
+int waterPin = A1;    
+int relayPin = 7;     
+
+int dryThreshold = 700;     // Soil dry
+int wetThreshold = 450;     // Soil wet
+int waterThreshold = 300;   // Water detected
+
+bool pumpState = false;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(relayPin, OUTPUT);
+  digitalWrite(relayPin, HIGH); // Pump OFF 
+
+  Serial.println("SMART IRRIGATION SYSTEM STARTED");
+  delay(2000);
+}
+
+void loop() {
+  int soilValue = analogRead(soilPin);
+  int waterValue = analogRead(waterPin);
+
+  Serial.print("Soil: ");
+  Serial.print(soilValue);
+  Serial.print(" | Water: ");
+  Serial.println(waterValue);
+
+  // TURN ON PUMP (only if dry + water available)
+  if (soilValue > dryThreshold && waterValue > waterThreshold && pumpState == false) {
+    digitalWrite(relayPin, LOW);   // Pump ON
+    pumpState = true;
+    Serial.println("DRY + WATER → Pump ON");
+  }
+
+  // TURN OFF PUMP (if wet OR no water)
+  else if ((soilValue < wetThreshold || waterValue < waterThreshold) && pumpState == true) {
+    digitalWrite(relayPin, HIGH);  // Pump OFF
+    pumpState = false;
+    Serial.println("WET or NO WATER → Pump OFF");
+  }
+
+  // Status display
+  if (soilValue > dryThreshold) {
+    Serial.print("Soil: DRY | ");
+  } else if (soilValue < wetThreshold) {
+    Serial.print("Soil: WET | ");
+  } else {
+    Serial.print("Soil: OK | ");
+  }
+
+  if (waterValue > waterThreshold) {
+    Serial.println("Water: PRESENT");
+  } else {
+    Serial.println("Water: NOT PRESENT");
+  }
+
+  Serial.println("--------------------------");
+
+  delay(1000);
+}
